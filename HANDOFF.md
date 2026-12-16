@@ -230,7 +230,7 @@ Earlier iterations (superseded): a full edit lock was implemented first, then na
 - Sessions are DB-backed; cookie is HttpOnly. There is no CSRF token beyond same-origin cookie usage.
 - `node:sqlite` `DatabaseSync` has **no `.transaction()` method**. Team creation uses explicit `BEGIN / COMMIT / ROLLBACK` statements instead.
 - The local DB `server/data/app.db` contains test accounts/teams/tasks created during smoke tests. Delete it for a clean slate (it is gitignored and regenerated on startup).
-- Git repo initialized on `main`, remote `origin = https://github.com/merapalay/To_do.git`. First commit `3ee55a7` ("Add React to-do app with auth, teams, tasks, and assignment locks") was pushed. The theme toggle + README changes added afterwards are **not yet committed** — commit and push them in the new session if needed.
+- Git repo initialized on `main`, remote `origin = https://github.com/merapalay/To_do.git`. Commit `3ee55a7` ("Add React to-do app with auth, teams, tasks, and assignment locks") was the initial push. Commit `56050ef` ("Add light/dark theme toggle and README") followed. The working tree is clean and in sync with `origin/main`.
 
 ---
 

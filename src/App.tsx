@@ -16,6 +16,20 @@ import {
 } from './api'
 import type { Filter, Team, Todo, TodoNote, TodoPart, User } from './types'
 
+type Theme = 'light' | 'dark'
+
+const THEME_STORAGE_KEY = 'todo-step-theme'
+
+function getInitialTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // Storage may be unavailable; fall back to the system preference.
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
 function generateId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
 }
@@ -168,6 +182,7 @@ function App() {
   const [partDrafts, setPartDrafts] = useState<Record<string, string>>({})
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({})
   const [now, setNow] = useState(() => Date.now())
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
 
   const [newTeamName, setNewTeamName] = useState('')
   const [teamActionError, setTeamActionError] = useState('')
@@ -180,6 +195,16 @@ function App() {
     const timer = window.setInterval(() => setNow(Date.now()), 30000)
     return () => window.clearInterval(timer)
   }, [])
+
+  // Apply the selected theme to the document and remember it for next time.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage failures (private browsing, etc.).
+    }
+  }, [theme])
 
   // Auto-clear hint
   useEffect(() => {
@@ -687,22 +712,45 @@ function App() {
               </h1>
             </div>
 
-            {currentUser && (
-              <div className="account-bar" aria-label="Account">
-                <div className="account-meta">
-                  <span className="account-label">Signed in as</span>
-                  <span className="account-name" title={displayName(currentUser)}>
-                    {displayName(currentUser)}
-                  </span>
-                  <span className="account-email" title={currentUser.email}>
-                    {currentUser.email}
-                  </span>
+            <div className="header-actions">
+              <button
+                type="button"
+                className="btn-theme"
+                onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                aria-pressed={theme === 'dark'}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? (
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                  </svg>
+                )}
+                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+
+              {currentUser && (
+                <div className="account-bar" aria-label="Account">
+                  <div className="account-meta">
+                    <span className="account-label">Signed in as</span>
+                    <span className="account-name" title={displayName(currentUser)}>
+                      {displayName(currentUser)}
+                    </span>
+                    <span className="account-email" title={currentUser.email}>
+                      {currentUser.email}
+                    </span>
+                  </div>
+                  <button type="button" className="btn-signout" onClick={() => void handleSignOut()}>
+                    Sign out
+                  </button>
                 </div>
-                <button type="button" className="btn-signout" onClick={() => void handleSignOut()}>
-                  Sign out
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <p className="app-subtitle">A little space for the things that matter today.</p>

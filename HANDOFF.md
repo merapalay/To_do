@@ -18,6 +18,7 @@ A React to-do app with real email/password authentication, private personal task
 - Teams: created by a signed-in host, host adds members by email (members must already have an account), multiple teams per user, sidebar navigation between “My Tasks” and team workspaces.
 - Signup requires a **name**; that name is shown in the account bar, team members list, task owner/assignee badges, details, and footer. Existing accounts without a name fall back to their email.
 - Team-task assignment: any member can assign an unassigned task to any member of that team. Once assigned, a **narrow lock** applies (see §6).
+- Light/dark theme toggle in the header, persisted in `localStorage` (see §7).
 
 ---
 
@@ -50,6 +51,8 @@ Open http://localhost:3001 after `npm start`.
 - No external auth provider; no JWT library. Sessions are stored in SQLite with a hashed token in an HttpOnly cookie.
 
 ```
+README.md                  user-facing setup, features, rules, API overview
+HANDOFF.md                 this continuation record
 package.json               scripts: dev, dev:server, dev:client, build, start, preview
 vite.config.ts             /api proxy to http://localhost:3001
 index.html
@@ -207,6 +210,15 @@ Earlier iterations (superseded): a full edit lock was implemented first, then na
 - localStorage is **not** used for auth or tasks anymore — everything is API-backed.
 - `displayName` / `hasDisplayName` handle the name-or-email fallback.
 
+### Theme toggle (added after the first push)
+
+- `Theme = 'light' | 'dark'`; key `todo-step-theme` in `localStorage`.
+- `getInitialTheme()` reads the saved value, otherwise uses `window.matchMedia('(prefers-color-scheme: dark)')`.
+- State `theme` in `App.tsx`; an effect writes `document.documentElement.dataset.theme` and persists the value.
+- Header has `.header-actions` containing the `.btn-theme` button (sun icon in dark mode, moon in light mode, with `aria-pressed`) and the account bar.
+- The button is available on the auth screens too, since it sits outside the `currentUser` condition.
+- CSS: light variables remain in `:root`; `[data-theme='dark']` at the very end of `src/index.css` overrides the variables plus hardcoded backgrounds, borders, and text colors for all components. Keep dark overrides at the end of the file so they win the cascade.
+
 ---
 
 ## 8. Known constraints / not implemented
@@ -218,7 +230,7 @@ Earlier iterations (superseded): a full edit lock was implemented first, then na
 - Sessions are DB-backed; cookie is HttpOnly. There is no CSRF token beyond same-origin cookie usage.
 - `node:sqlite` `DatabaseSync` has **no `.transaction()` method**. Team creation uses explicit `BEGIN / COMMIT / ROLLBACK` statements instead.
 - The local DB `server/data/app.db` contains test accounts/teams/tasks created during smoke tests. Delete it for a clean slate (it is gitignored and regenerated on startup).
-- No git repo in this folder; no commits/pushes were made.
+- Git repo initialized on `main`, remote `origin = https://github.com/merapalay/To_do.git`. First commit `3ee55a7` ("Add React to-do app with auth, teams, tasks, and assignment locks") was pushed. The theme toggle + README changes added afterwards are **not yet committed** — commit and push them in the new session if needed.
 
 ---
 
